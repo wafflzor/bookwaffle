@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#121216"><meta name="description" content="BookWaffle — discover free public-domain books."><title>Explore | BookWaffle</title><link rel="stylesheet" href="assets/styles.css"></head>
+<body data-page="explore">
+<header class="header"><div class="header-inner"><div class="nav-row"><a class="brand" href="index.html"><img src="assets/logo.png" alt="BookWaffle logo"><span>Book<span>Waffle</span></span></a><nav class="nav" aria-label="Main navigation"><a href="index.html" class="">Home</a><a href="explore.html" class="active">Explore</a><a href="saved.html" class="">Saved <span class="count saved-count">0</span></a><a href="about.html" class="">About</a></nav></div></div></header>
+<main>
+<div class="eyebrow">The library</div><h1>Explore books.</h1><p class="lead">Search thousands of public-domain titles and find a new world to get lost in.</p>
+<form class="searchbar" id="searchForm"><input id="searchInput" type="search" placeholder="Search books, authors, stories…" aria-label="Search books"><button class="btn primary">Search</button></form>
+<div class="pills"><button class="pill active" data-topic="">All</button><button class="pill" data-topic="Mystery">Mystery</button><button class="pill" data-topic="Science fiction">Sci-Fi</button><button class="pill" data-topic="Classics">Classics</button><button class="pill" data-topic="Horror">Horror</button><button class="pill" data-topic="Philosophy">Philosophy</button><button class="pill" data-topic="Poetry">Poetry</button></div>
+<div class="toolbar"><span class="muted" id="resultCount">Loading books…</span></div><div id="bookGrid" class="book-grid"></div><div class="load-row"><button class="btn" id="loadMore" hidden>Load more books</button></div>
+</main>
+<footer><span><strong>BookWaffle</strong> · A free library for curious minds.</span><span>Public-domain books via <a href="https://gutendex.com/" target="_blank" rel="noopener">Gutendex</a> &amp; Project Gutenberg.</span><span>© <span data-year></span> BookWaffle</span></footer><div class="toast" id="toast" role="status"></div><script src="assets/app.js"></script></body></html>
