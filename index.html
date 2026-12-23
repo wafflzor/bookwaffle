@@ -1,10 +1,354 @@
-<!doctype html>
-<html lang="en"><head><meta name="google-site-verification" content="KMJF5Gcn53DEJO_joTvsif62LTR58NoKs4AWkUf9DbI" /><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#121216"><meta name="description" content="BookWaffle — discover free public-domain books."><title>Home | BookWaffle</title><link rel="stylesheet" href="assets/styles.css"></head>
-<body data-page="home">
-<header class="header"><div class="header-inner"><div class="nav-row"><a class="brand" href="index.html"><img src="assets/logo.png" alt="BookWaffle logo"><span>Book<span>Waffle</span></span></a><nav class="nav" aria-label="Main navigation"><a href="index.html" class="active">Home</a><a href="explore.html" class="">Explore</a><a href="saved.html" class="">Saved <span class="count saved-count">0</span></a><a href="about.html" class="">About</a></nav></div></div></header>
-<main>
-<section class="hero"><div><div class="eyebrow">A little world of stories</div><h1>Find your next <em>favorite.</em></h1><p>Step into a library of timeless stories, curious ideas and unforgettable characters. Discover thousands of free public-domain books.</p><div class="hero-actions"><a class="btn primary" href="explore.html">Explore the library →</a><a class="btn" href="saved.html">View saved books</a></div></div><div class="hero-art"><img src="assets/logo.png" alt="BookWaffle logo"></div></section>
-<div class="section-head"><div><div class="eyebrow">Reader favourites</div><h2>Popular on the shelf</h2></div><a class="text-link" href="explore.html">Explore all books →</a></div>
-<div id="bookGrid" class="book-grid"><div class="loading">Loading popular books…</div></div>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BookWaffle – Free EPUB Library</title>
+<meta name="description" content="Discover and download thousands of free public domain EPUB books.">
+<meta name="theme-color" content="#fbfaf6">
+<link rel="icon" id="fav" href="data:,">
+<link rel="preconnect" href="https://gutendex.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf6;--sf:#fff;--bd:#eadfd1;--tx:#2a1a16;--mu:#7a675e;--lime:#de6c51;--amber:#de6c51;--lt:#b8452c;--ink:#2a1a16;--oi:#fbfaf6;--ui:'Plus Jakarta Sans',system-ui,sans-serif;--se:'Fraunces',Georgia,serif;--g:linear-gradient(var(--bd) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--bd) 1px,transparent 1px) 0 0/24px 24px}
+[data-theme=dark]{--bg:#1d1512;--sf:#281d19;--bd:#3b2c26;--tx:#f7eee5;--mu:#b7a498;--lime:#ee7a5f;--amber:#ee7a5f;--lt:#f2917a;--ink:#f7eee5;--oi:#1d1512}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}[hidden]{display:none!important}
+.w{max-width:1320px;margin:auto;padding:0 18px}
+/* Header */
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--bd)}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
+.brand{order:1;display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.03em;cursor:pointer}
+.logo{width:40px;height:40px;flex:none}
+.sbox{order:3;flex:1 1 100%;position:relative}
+.sbox input{width:100%;background:var(--sf);border:1px solid var(--bd);border-radius:999px;padding:11px 46px 11px 18px}
+.sbox input:focus{outline:0;border-color:var(--lime);box-shadow:0 0 0 4px rgba(222,108,81,.18)}
+.sbox kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:600 .72rem var(--ui);color:var(--mu);border:1px solid var(--bd);border-radius:6px;padding:1px 7px}
+.ib{order:2;height:42px;min-width:42px;padding:0 12px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);display:flex;align-items:center;gap:8px;justify-content:center;font-weight:600}
+.ib:hover,.ib.on{border-color:var(--lime)}.ib.on{color:var(--lt)}.sp{margin-left:auto}
+.badge{background:var(--amber);color:#121216;font-size:.72rem;font-weight:800;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center}
+@media(min-width:800px){.sbox{order:2;flex:1 1 auto;max-width:560px;margin:0 auto}.ib{order:3}.sp{margin-left:0}}
+/* Toolbar */
+.tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px}
+.pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%;min-width:0}
+.sels{display:flex;gap:8px}
+@media(min-width:900px){.pills{flex:1 1 0}}
+.pill{flex:none;padding:7px 16px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);color:var(--mu);font-weight:600;font-size:.88rem;transition:.15s}
+.pill:hover{border-color:var(--lime);color:var(--tx)}.pill.on{background:var(--lime);border-color:var(--lime);color:#121216}
+select{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;font-size:.85rem}
+/* Hero */
+.hero{display:grid;gap:28px;padding:40px 18px 8px;align-items:center;position:relative;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:var(--g);-webkit-mask:radial-gradient(70% 90% at 25% 20%,#000,transparent);mask:radial-gradient(70% 90% at 25% 20%,#000,transparent);z-index:-1}
+.hero::after{content:"";position:absolute;width:420px;height:420px;left:-120px;top:-120px;background:radial-gradient(circle,rgba(222,108,81,.16),transparent 65%);z-index:-1}
+.eyebrow{font:700 .72rem var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--lt)}
+h1{font:700 clamp(2.4rem,7vw,4.4rem)/1.02 var(--se);letter-spacing:-.02em;margin:10px 0 14px}
+h1 em{color:var(--lime);font-style:italic}
+.hero .l{color:var(--mu);max-width:46ch;font-size:1.05rem}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+@media(min-width:860px){.hero{grid-template-columns:1.2fr 1fr;padding-top:60px}}
+.botd{display:flex;gap:18px;align-items:center;background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:18px;cursor:pointer;box-shadow:0 24px 60px -24px rgba(222,108,81,.3);transition:.25s}
+.botd:hover{border-color:var(--lime);transform:translateY(-3px)}
+.bcw{width:34%;max-width:150px;flex:none}.bcw .cv{border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.botd h3{font:700 1.4rem/1.2 var(--se);margin:6px 0 4px}.botd p{color:var(--mu);margin-bottom:14px}
+/* Sections */
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 14px}
+.sh h2{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.sh h2::before{content:"";width:8px;height:20px;border-radius:3px;background:var(--lime)}
+.sh span{color:var(--mu);font-size:.85rem}.lnk{color:var(--lt);font-weight:700;font-size:.88rem}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 14px;scrollbar-width:thin}
+.strip>*{flex:none;width:148px;scroll-snap-align:start}
+@media(min-width:700px){.strip>*{width:176px}}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1180px){.grid{grid-template-columns:repeat(5,1fr)}}
+/* Cards */
+.card{position:relative;background:var(--sf);border:1px solid var(--bd);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;content-visibility:auto;contain-intrinsic-size:auto 330px}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:var(--lime);box-shadow:0 0 0 1px var(--lime),0 14px 34px -10px rgba(222,108,81,.35)}
+.cv{aspect-ratio:2/3;background:var(--bg);position:relative;overflow:hidden}
+.cv img{width:100%;height:100%;object-fit:cover;display:block;position:relative}
+.fb{position:absolute;inset:0;background:var(--g),var(--bg);display:grid;place-items:center;padding:14px;text-align:center;font:700 1rem/1.25 var(--se);color:var(--lt)}
+.ci{padding:11px 12px 12px}
+.ci h3{font:600 .95rem/1.25 var(--se);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.ci p{color:var(--mu);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 8px}
+.meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.72rem;font-weight:700;color:var(--lt)}
+.meta i{font-style:normal;border:1px solid var(--bd);color:var(--mu);border-radius:5px;padding:0 6px}
+.meta i.on{background:var(--lime);border-color:var(--lime);color:#121216}
+.bm{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(18,18,22,.78);backdrop-filter:blur(6px);border:1px solid var(--bd);color:#f4f4f5}
+.bm:hover{border-color:var(--amber)}.bm.on{color:var(--amber);border-color:var(--amber)}.bm.on svg{fill:var(--amber)}
+.bm svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:12px;font-weight:700;border:1px solid var(--bd);background:var(--sf);transition:.15s}
+.btn:hover{border-color:var(--lime)}.btn.lime{background:var(--lime);border-color:var(--lime);color:#121216}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#121216;font-size:1rem}.btn.amber:hover{filter:brightness(1.1)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}.btn.sm{padding:7px 14px;font-size:.85rem}
+.skel{aspect-ratio:2/3.55;border-radius:16px;border:1px solid var(--bd);background:linear-gradient(100deg,var(--sf) 30%,var(--bd) 50%,var(--sf) 70%) 0 0/300% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-300% 0}}
+.state{margin:36px auto;max-width:440px;text-align:center;padding:30px 24px;border:1px solid var(--bd);border-radius:18px;background:var(--g),var(--sf)}
+.state p{color:var(--mu);margin:6px 0 16px}
+.more{display:flex;justify-content:center;margin:28px 0}
+/* Shelf view */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.stat b{font:700 1.7rem var(--se);display:block}.stat span{color:var(--mu);font-size:.8rem}
+.pg{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin-bottom:16px}.pg i{display:block;height:100%;background:var(--lime)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+/* Modal */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(8,8,10,.72);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:14px}
+.ov.open{display:flex;animation:f .2s}
+.md{background:var(--sf);border:1px solid var(--bd);border-radius:22px;width:100%;max-width:840px;max-height:92vh;overflow:auto;padding:22px;display:grid;gap:22px;align-content:start;position:relative;animation:p .25s}
+@media(min-width:680px){.md{grid-template-columns:230px minmax(0,1fr);padding:30px}}
+@keyframes f{from{opacity:0}}@keyframes p{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);z-index:3;font-size:1.2rem}.x:hover{border-color:var(--lime)}
+.md>.cv{border-radius:12px;border:1px solid var(--bd);max-width:230px;width:100%;margin:auto;align-self:start}
+.md h2{font:700 1.7rem/1.15 var(--se);padding-right:38px}
+.au{color:var(--lt);font-weight:600;text-align:left}.au:hover{text-decoration:underline}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.tag{font-size:.74rem;padding:3px 10px;border:1px solid var(--bd);border-radius:999px;color:var(--mu)}.tag:hover{border-color:var(--lime);color:var(--tx)}
+.act{display:grid;gap:10px}.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rel{grid-column:1/-1;min-width:0}.rel h4{font-size:.95rem;margin-bottom:10px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--sf);border:1px solid var(--lime);padding:10px 18px;border-radius:12px;z-index:60;font-weight:600;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1}
+footer{border-top:1px solid var(--bd);margin-top:56px;padding-top:26px;padding-bottom:40px;color:var(--mu);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* v3: coral & cream brand refresh */
+::selection{background:var(--lime);color:#121216}
+.brand{font-family:var(--se);font-size:1.4rem}.brand b{color:var(--lime)}
+.bm{background:color-mix(in srgb,var(--sf) 88%,transparent);color:var(--tx)}
+.ov{background:rgba(42,26,22,.5)}
+.btn.lime{background:var(--ink);border-color:var(--ink);color:var(--oi)}
+.btn.lime:hover{background:var(--lime);border-color:var(--lime);color:#121216}
+.btn.amber{box-shadow:0 8px 20px -8px rgba(222,108,81,.7)}
+.card{box-shadow:0 10px 26px -20px rgba(42,26,22,.5)}
+.fb{--l:color-mix(in srgb,var(--t) 26%,transparent);background:linear-gradient(var(--l) 2px,transparent 2px) 0 0/26px 26px,linear-gradient(90deg,var(--l) 2px,transparent 2px) 0 0/26px 26px,var(--c);color:var(--t)}
+.f0{--c:#de6c51;--t:#fff4ea}.f1{--c:#2a1a16;--t:#f4a48f}.f2{--c:#f6d9ca;--t:#a8402a}.f3{--c:#f3c75a;--t:#2a1a16}
+.hr{position:relative;padding:22px 18px 28px}.bl{position:absolute;z-index:-1}
+.b1{inset:0 4% 0 0;background:var(--lime);border-radius:44% 56% 40% 60%/54% 42% 58% 46%;transform:rotate(-5deg)}
+.b2{width:34%;aspect-ratio:1;right:-2%;bottom:-10%;background:color-mix(in srgb,var(--lime) 28%,var(--bg));border-radius:50% 50% 50% 10%}
+</style>
+</head>
+<body>
+<header><div class="bar w">
+  <div class="brand" id="brand" tabindex="0" role="button" aria-label="BookWaffle home">
+    <img class="logo" width="40" height="40" alt="" src="data:image/png;base64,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">
+    <span>Book<b>Waffle</b></span></div>
+  <form class="sbox" id="sf" role="search"><input id="q" type="search" placeholder="Search 70,000+ books or authors" aria-label="Search books" autocomplete="off"><kbd>/</kbd></form>
+  <button class="ib sp" id="theme" aria-label="Toggle light or dark theme"></button>
+  <button class="ib" id="savedBtn" aria-label="My shelf">Shelf <span class="badge" id="count">0</span></button>
+</div></header>
+
+<div class="w tb"><nav class="pills" id="pills" aria-label="Genres"></nav><div class="sels"><select id="sort" aria-label="Sort"></select><select id="lang" aria-label="Language"></select></div></div>
+
+<section class="hero w" id="hero">
+  <div><span class="eyebrow">Free · Public domain · No signup</span>
+    <h1>Free books.<br>Served <em>fresh.</em></h1>
+    <p class="l">Thousands of classics, ready to download as EPUB. Search, save to your shelf and read anywhere.</p>
+    <div class="cta"><button class="btn amber" id="surprise">✦ Surprise me</button><button class="btn" id="toShelf">Open my shelf</button></div></div>
+  <div class="hr"><i class="bl b1"></i><i class="bl b2"></i><div id="botd"><div class="skel" style="aspect-ratio:auto;height:210px"></div></div></div>
+</section>
+
+<main class="w">
+  <div id="rows"></div>
+  <section id="browse" hidden>
+    <div class="sh"><h2 id="bt">All books</h2><span id="bc"></span></div>
+    <div id="sv" hidden></div>
+    <div class="grid" id="grid"></div><div id="status"></div>
+    <div class="more"><button class="btn" id="more" hidden>Load more</button></div><div id="sent"></div>
+  </section>
 </main>
-<footer><span><strong>BookWaffle</strong> · A free library for curious minds.</span><span>Public-domain books via <a href="https://gutendex.com/" target="_blank" rel="noopener">Gutendex</a> &amp; Project Gutenberg.</span><span>© <span data-year></span> BookWaffle</span></footer><div class="toast" id="toast" role="status"></div><script src="assets/app.js"></script></body></html>
+<footer class="w"><b style="color:var(--tx)">BookWaffle</b> · A product of Wafflzor<br>Books from Project Gutenberg via Gutendex. Public domain in the U.S.</footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="md" id="md"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="file" accept="application/json" hidden>
+
+<script>
+/* ===== BookWaffle v2: vanilla JS + Gutendex ===== */
+const API='https://gutendex.com/books/',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const GENRES=[['All',''],['Mystery','mystery'],['Sci-Fi','science fiction'],['Adventure','adventure'],['Romance','romance'],['Classics','classic'],['Horror','horror'],['Philosophy','philosophy'],['Poetry','poetry'],['History','history'],['Children','children']];
+const LANGS=[['All languages',''],['English','en'],['French','fr'],['German','de'],['Spanish','es'],['Italian','it'],['Portuguese','pt'],['Dutch','nl'],['Finnish','fi']];
+const SORTS=[['Most popular','popular'],['Newest added','descending'],['Oldest first','ascending']];
+const SHELVES=[['Trending now',''],['Mystery & crime','mystery'],['Science fiction','science fiction'],['Adventure','adventure'],['Romance','romance'],['Horror & gothic','horror'],['Philosophy','philosophy'],['Poetry','poetry']];
+const STATUS={want:'Want to read',reading:'Reading',done:'Finished'};
+const BM='<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+
+/* ---- Storage (shelf lives in localStorage; old v1 bookmarks migrate automatically) ---- */
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('bw:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('bw:'+k,JSON.stringify(v))}catch{}}};
+let saved=ls.get('saved',null);
+if(!saved){try{saved=(JSON.parse(localStorage.getItem('bookwaffle:saved'))||[]).map(b=>({...b,status:'want'}))}catch{saved=[]}}
+const S={q:'',topic:'',sort:'popular',lang:'',all:false,saved:false,tab:'all',next:null,loading:false};
+const cache=new Map(),pool=new Map();saved.forEach(b=>pool.set(b.id,b));
+
+/* ---- Helpers ---- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const who=a=>a?a.name.split(', ').reverse().join(' '):'Unknown author';
+const fmt=n=>n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace('.0','')+'k':n;
+const epub=b=>b.formats?.['application/epub+zip'],cover=b=>b.formats?.['image/jpeg'];
+const html=b=>b.formats?.['text/html']||Object.entries(b.formats||{}).find(([k])=>k.startsWith('text/html'))?.[1];
+const slim=b=>({id:b.id,title:b.title,authors:b.authors,subjects:(b.subjects||[]).slice(0,8),bookshelves:b.bookshelves,languages:b.languages,download_count:b.download_count,formats:{'application/epub+zip':epub(b),'text/html':html(b),'image/jpeg':cover(b)}});
+const has=id=>saved.find(b=>b.id===id);
+const skel=n=>'<div class="skel"></div>'.repeat(n);
+const cov=b=>`<div class="cv"><div class="fb f${b.id%4}">${esc(b.title)}</div>${cover(b)?`<img src="${esc(cover(b))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</div>`;
+const card=b=>{const h=has(b.id);return`<div class="card" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.title)}"><button class="bm${h?' on':''}" data-bm="${b.id}" aria-label="Bookmark">${BM}</button>${cov(b)}<div class="ci"><h3>${esc(b.title)}</h3><p>${esc(who(b.authors?.[0]))}</p><div class="meta"><span>↓ ${fmt(b.download_count||0)}</span>${epub(b)?'<i>EPUB</i>':''}${h?`<i class="on">${STATUS[h.status]}</i>`:''}</div></div></div>`};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)};
+
+/* ---- API: cached, abortable, next page prefetched for instant "load more" ---- */
+function qs(o={}){const p=new URLSearchParams();for(const[k,v]of Object.entries({languages:S.lang,...o}))if(v)p.set(k,v);const s=p.toString();return API+(s&&'?'+s)}
+async function api(url,signal){
+  if(cache.has(url))return cache.get(url);
+  const r=await fetch(url,{signal});if(!r.ok)throw Error(r.status);
+  const d=await r.json();d.results.forEach(b=>pool.set(b.id,b));
+  if(d.next)d.next=d.next.replace('http:','https:');
+  cache.set(url,d);return d;
+}
+
+/* ---- Shelf (bookmarks + reading status) ---- */
+function setStatus(id,st){
+  const i=saved.findIndex(b=>b.id===id);
+  if(!st){if(i>-1)saved.splice(i,1)}
+  else if(i>-1)saved[i].status=st;
+  else{const b=pool.get(id);if(!b)return;saved.push({...slim(b),status:st,at:Date.now()})}
+  sync();
+}
+function sync(){
+  ls.set('saved',saved);$('#count').textContent=saved.length;
+  $$('[data-bm]').forEach(e=>e.classList.toggle('on',!!has(+e.dataset.bm)));
+  if(S.saved)showSaved();
+}
+function showSaved(){
+  const c=s=>saved.filter(b=>b.status===s).length,list=saved.filter(b=>S.tab==='all'||b.status===S.tab),pc=saved.length?Math.round(c('done')/saved.length*100):0;
+  $('#bt').textContent='My shelf';$('#bc').textContent='';
+  $('#sv').innerHTML=`<div class="stats"><div class="stat"><b>${saved.length}</b><span>Saved</span></div><div class="stat"><b>${c('reading')}</b><span>Reading now</span></div><div class="stat"><b>${c('done')}</b><span>Finished</span></div></div><div class="pg"><i style="width:${pc}%"></i></div><div class="tabs">${[['all','All'],...Object.entries(STATUS)].map(([k,l])=>`<button class="pill${S.tab===k?' on':''}" data-tab="${k}">${l}${k==='all'?'':' '+c(k)}</button>`).join('')}<span style="flex:1"></span><button class="btn sm" id="exp">Export</button><button class="btn sm" id="imp">Import</button></div>`;
+  $('#grid').innerHTML=list.map(card).join('');$('#more').hidden=true;
+  $('#status').innerHTML=list.length?'':`<div class="state"><h3>${saved.length?'Nothing here yet':'Your shelf is empty'}</h3><p>Tap the bookmark on any book to add it to your shelf.</p><button class="btn lime" data-home>Discover books</button></div>`;
+}
+
+/* ---- Home: lazy-loaded shelves + book of the day ---- */
+let homeLang=null;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);fillRow(e.target)}}),{rootMargin:'500px'});
+function loadHome(){
+  if(homeLang===S.lang)return;homeLang=S.lang;
+  $('#rows').innerHTML=SHELVES.map(([t],i)=>`<section class="row" data-i="${i}"><div class="sh"><h2>${t}</h2><button class="lnk" data-see="${i}">See all →</button></div><div class="strip">${skel(8)}</div></section>`).join('');
+  $$('.row').forEach(r=>io.observe(r));
+}
+async function fillRow(r){
+  const el=$('.strip',r),i=+r.dataset.i;
+  try{const d=await api(qs({topic:SHELVES[i][1]}));el.innerHTML=d.results.map(card).join('');if(!i)botd(d.results)}
+  catch{el.innerHTML='<div class="state"><p>Couldn’t load this shelf.</p><button class="btn sm" data-retry>Retry</button></div>'}
+}
+function botd(list){
+  const l=list.filter(cover),b=l[Math.floor(Date.now()/864e5)%l.length];if(!b)return;
+  $('#botd').innerHTML=`<div class="botd" data-id="${b.id}" tabindex="0" role="button"><div class="bcw">${cov(b)}</div><div><span class="eyebrow">Book of the day</span><h3>${esc(b.title)}</h3><p>${esc(who(b.authors[0]))}</p><span class="btn lime sm">Open book →</span></div></div>`;
+}
+async function surprise(){
+  toast('Finding a book…');
+  try{const d=await api(qs({page:1+Math.floor(Math.random()*(S.lang?8:60))}));openModal(d.results[Math.random()*d.results.length|0].id)}catch{toast('Couldn’t load, try again')}
+}
+
+/* ---- Browse / search ---- */
+let ctl;
+async function search(more){
+  ctl?.abort();ctl=new AbortController();
+  const g=$('#grid'),st=$('#status'),url=more?S.next:qs({search:S.q,topic:S.topic,sort:S.sort==='popular'?'':S.sort});
+  S.loading=true;st.innerHTML='';$('#more').hidden=true;
+  if(!more){g.innerHTML='';$('#bc').textContent='';$('#bt').textContent=S.q?`Results for “${S.q}”`:S.topic?(GENRES.find(x=>x[1]===S.topic)?.[0]||S.topic):'All books'}
+  g.insertAdjacentHTML('beforeend',skel(more?5:10));
+  try{
+    const d=await api(url,ctl.signal);
+    $$('.skel',g).forEach(e=>e.remove());S.loading=false;S.next=d.next;
+    g.insertAdjacentHTML('beforeend',d.results.map(card).join(''));
+    if(!more){$('#bc').textContent=d.count.toLocaleString()+' books';if(!d.results.length)st.innerHTML='<div class="state"><h3>No books found</h3><p>Try another title, author or genre.</p></div>'}
+    $('#more').hidden=!d.next;if(d.next)api(d.next).catch(()=>{});
+  }catch(e){
+    if(e.name==='AbortError')return;
+    $$('.skel',g).forEach(x=>x.remove());S.loading=false;
+    st.innerHTML='<div class="state"><h3>Couldn’t load books</h3><p>Check your connection and try again.</p><button class="btn lime" id="retry">Retry</button></div>';
+    $('#retry').onclick=()=>search(more);
+  }
+}
+/* Decide which view to show from the current state */
+function go(){
+  const home=!S.saved&&!S.q&&!S.topic&&!S.all&&S.sort==='popular';
+  $('#hero').hidden=$('#rows').hidden=!home;$('#browse').hidden=home;$('#sv').hidden=!S.saved;
+  $('#savedBtn').classList.toggle('on',S.saved);
+  $$('.pill[data-t]').forEach(p=>p.classList.toggle('on',!S.saved&&!S.q&&p.dataset.t===S.topic));
+  home?loadHome():S.saved?showSaved():search();
+}
+const nav=o=>{Object.assign(S,{q:'',topic:'',all:false,saved:false},o);if(document.activeElement!==$('#q'))$('#q').value=S.q;go()};
+
+/* ---- Book modal (deep-linkable via #book/ID) ---- */
+let mid=0;
+async function openModal(id){
+  let b=pool.get(id);
+  if(!b){try{b=await(await fetch(API+id)).json();if(!b.id)throw 0;pool.set(id,b)}catch{return toast('Book not found')}}
+  mid=id;const ep=epub(b),ht=html(b),h=has(id);
+  const tags=[...new Set([...(b.bookshelves||[]).map(s=>s.replace(/^Browsing: /,'')),...(b.subjects||[]).flatMap(s=>s.split(' -- '))])].slice(0,9);
+  $('#md').innerHTML=`<button class="x" id="cl" aria-label="Close">×</button>${cov(b)}<div><h2 id="mt">${esc(b.title)}</h2>
+  <p style="margin:8px 0">${b.authors.length?b.authors.map(a=>`<button class="au" data-au="${esc(a.name)}">${esc(who(a))}</button> <small style="color:var(--mu)">${a.birth_year??'?'}–${a.death_year??''}</small>`).join(', '):'Unknown author'}</p>
+  <div class="meta" style="font-size:.85rem">${(b.download_count||0).toLocaleString()} downloads · ${esc((b.languages||[]).join(', ').toUpperCase())}</div>
+  <div class="tags">${tags.map(t=>`<button class="tag" data-topic="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <div class="act"><a class="btn amber" ${ep?`href="${esc(ep)}" download`:'aria-disabled="true"'}>${ep?'Download EPUB':'EPUB Unavailable'}</a>
+  <div class="r2">${ht?`<a class="btn" href="${esc(ht)}" target="_blank" rel="noopener">Read Online</a>`:'<span class="btn" aria-disabled="true">Read Online</span>'}<!-- Affiliate placeholder: swap in your tracked link --><a class="btn" href="https://www.amazon.com/s?k=${encodeURIComponent(b.title+' '+(b.authors[0]?.name||''))}" target="_blank" rel="noopener sponsored">Buy Paperback</a></div>
+  <div class="r2"><select id="ms" aria-label="Shelf status"><option value="">Not on my shelf</option>${Object.entries(STATUS).map(([k,l])=>`<option value="${k}"${h?.status===k?' selected':''}>${l}</option>`).join('')}</select><button class="btn" id="shr">Share</button></div></div></div>
+  <div class="rel"><h4>More like this</h4><div class="strip" id="rel">${skel(6)}</div></div>`;
+  $('#ov').classList.add('open');document.body.style.overflow='hidden';history.replaceState(null,'','#book/'+id);
+  $('#cl').focus();$('#cl').onclick=closeModal;
+  $('#ms').onchange=e=>{setStatus(id,e.target.value);toast(e.target.value?'Shelf updated':'Removed from shelf')};
+  $('#shr').onclick=async()=>{const u=location.href.split('#')[0]+'#book/'+id;try{if(navigator.share)await navigator.share({title:b.title,url:u});else{await navigator.clipboard.writeText(u);toast('Link copied')}}catch{}};
+  try{if(!tags[0])throw 0;const d=await api(qs({topic:tags[0]}));if(mid===id)$('#rel').innerHTML=d.results.filter(x=>x.id!==id).slice(0,10).map(card).join('')}
+  catch{if(mid===id)$('#rel')?.parentNode.remove()}
+}
+function closeModal(){$('#ov').classList.remove('open');document.body.style.overflow='';mid=0;history.replaceState(null,'',location.pathname+location.search)}
+$('#ov').onclick=e=>{if(e.target.id==='ov')closeModal()};
+
+/* ---- Wiring ---- */
+$('#pills').innerHTML=GENRES.map(([l,t])=>`<button class="pill" data-t="${t}">${l}</button>`).join('');
+$('#sort').innerHTML=SORTS.map(([l,v])=>`<option value="${v}">${l}</option>`).join('');
+$('#lang').innerHTML=LANGS.map(([l,v])=>`<option value="${v}">${l}</option>`).join('');
+$('#pills').onclick=e=>{const b=e.target.closest('.pill');if(b){nav({topic:b.dataset.t});scrollTo({top:0})}};
+$('#sort').onchange=e=>{S.sort=e.target.value;S.saved=false;go()};
+$('#lang').onchange=e=>{S.lang=e.target.value;S.saved=false;go()};
+let dt;
+$('#q').oninput=e=>{clearTimeout(dt);dt=setTimeout(()=>nav({q:e.target.value.trim()}),450)};  /* live search */
+$('#sf').onsubmit=e=>{e.preventDefault();clearTimeout(dt);nav({q:$('#q').value.trim()})};
+$('#brand').onclick=()=>{S.sort='popular';$('#sort').value='popular';nav();scrollTo({top:0})};
+$('#savedBtn').onclick=()=>{S.saved=!S.saved;go();scrollTo({top:0})};
+$('#toShelf').onclick=()=>{S.saved=true;go()};
+$('#surprise').onclick=surprise;
+$('#more').onclick=()=>search(true);
+new IntersectionObserver(e=>{if(e[0].isIntersecting&&S.next&&!S.loading&&!S.saved&&!$('#browse').hidden)search(true)},{rootMargin:'700px'}).observe($('#sent'));  /* infinite scroll */
+
+document.addEventListener('click',e=>{
+  const c=s=>e.target.closest(s);let x;
+  if(x=c('[data-bm]')){const id=+x.dataset.bm;setStatus(id,has(id)?'':'want');return toast(has(id)?'Added to your shelf':'Removed from shelf')}
+  if(c('[data-retry]'))return fillRow(c('.row'));
+  if(x=c('[data-see]')){const k=SHELVES[+x.dataset.see][1];nav({topic:k,all:!k});return scrollTo({top:0})}
+  if(x=c('[data-tab]')){S.tab=x.dataset.tab;return showSaved()}
+  if(x=c('[data-au]')){closeModal();return nav({q:x.dataset.au})}
+  if(x=c('[data-topic]')){closeModal();return nav({topic:x.dataset.topic})}
+  if(c('[data-home]'))return nav();
+  if(c('#exp')){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(saved,null,1)],{type:'application/json'}));a.download='bookwaffle-shelf.json';return a.click()}
+  if(c('#imp'))return $('#file').click();
+  if(x=c('[data-id]'))openModal(+x.dataset.id);
+});
+$('#file').onchange=async e=>{try{JSON.parse(await e.target.files[0].text()).forEach(b=>b.id&&!has(b.id)&&saved.push({...b,status:b.status||'want'}));sync();toast('Shelf imported')}catch{toast('Invalid file')}e.target.value=''};
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  else if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}
+  else if((e.key==='Enter'||e.key===' ')&&(e.target.matches?.('[data-id]')||e.target.id==='brand')){e.preventDefault();e.target.click()}
+});
+
+/* Theme toggle (dark by default) */
+const root=document.documentElement,setTheme=t=>{root.dataset.theme=t;$('#theme').textContent=t==='dark'?'☀':'☾';$('meta[name=theme-color]').content=t==='dark'?'#1d1512':'#fbfaf6'};
+setTheme(ls.get('theme','light'));
+$('#theme').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';setTheme(t);ls.set('theme',t)};
+
+/* Init */
+$('#fav').href=$('.logo').src;
+$('#count').textContent=saved.length;
+go();
+const hash=()=>{const m=location.hash.match(/^#book\/(\d+)/);if(m)openModal(+m[1])};
+addEventListener('hashchange',hash);hash();
+</script>
+</body>
+</html>
