@@ -7,8 +7,10 @@
 <meta name="theme-color" content="#fbfaf6">
 <link rel="icon" id="fav" href="data:,">
 <link rel="preconnect" href="https://gutendex.com" crossorigin>
+<link rel="preconnect" href="https://www.gutenberg.org">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,700&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('bw:theme'))||'light'}catch{}</script>
 <style>
 :root{--bg:#fbfaf6;--sf:#fff;--bd:#eadfd1;--tx:#2a1a16;--mu:#7a675e;--lime:#de6c51;--amber:#de6c51;--lt:#b8452c;--ink:#2a1a16;--oi:#fbfaf6;--ui:'Plus Jakarta Sans',system-ui,sans-serif;--se:'Fraunces',Georgia,serif;--g:linear-gradient(var(--bd) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--bd) 1px,transparent 1px) 0 0/24px 24px}
 [data-theme=dark]{--bg:#1d1512;--sf:#281d19;--bd:#3b2c26;--tx:#f7eee5;--mu:#b7a498;--lime:#ee7a5f;--amber:#ee7a5f;--lt:#f2917a;--ink:#f7eee5;--oi:#1d1512}
@@ -125,7 +127,7 @@ footer{border-top:1px solid var(--bd);margin-top:56px;padding-top:26px;padding-b
 .hr{position:relative;padding:22px 18px 28px}.bl{position:absolute;z-index:-1}
 .b1{inset:0 4% 0 0;background:var(--lime);border-radius:44% 56% 40% 60%/54% 42% 58% 46%;transform:rotate(-5deg)}
 .b2{width:34%;aspect-ratio:1;right:-2%;bottom:-10%;background:color-mix(in srgb,var(--lime) 28%,var(--bg));border-radius:50% 50% 50% 10%}
-</style>
+.note{text-align:center;color:var(--mu);margin:18px 0;font-weight:600}.bm{backdrop-filter:none}.skel{background:var(--bd);animation:pl 1.2s ease-in-out infinite alternate}@keyframes pl{from{opacity:.45}to{opacity:.95}}.hero::before,.hero::after{pointer-events:none}.strip>.state{width:auto;flex:1}@media(hover:none){.sbox kbd{display:none}}.md{max-height:92dvh}@media(min-width:900px){.pills{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:30px}}</style>
 </head>
 <body>
 <header><div class="bar w">
@@ -168,7 +170,7 @@ const API='https://gutendex.com/books/',$=(s,r=document)=>r.querySelector(s),$$=
 const GENRES=[['All',''],['Mystery','mystery'],['Sci-Fi','science fiction'],['Adventure','adventure'],['Romance','romance'],['Classics','classic'],['Horror','horror'],['Philosophy','philosophy'],['Poetry','poetry'],['History','history'],['Children','children']];
 const LANGS=[['All languages',''],['English','en'],['French','fr'],['German','de'],['Spanish','es'],['Italian','it'],['Portuguese','pt'],['Dutch','nl'],['Finnish','fi']];
 const SORTS=[['Most popular','popular'],['Newest added','descending'],['Oldest first','ascending']];
-const SHELVES=[['Trending now',''],['Mystery & crime','mystery'],['Science fiction','science fiction'],['Adventure','adventure'],['Romance','romance'],['Horror & gothic','horror'],['Philosophy','philosophy'],['Poetry','poetry']];
+const SHELVES=[['Popular classics',''],['Most downloaded',''],['Mystery & crime','mystery'],['Science fiction','science fiction'],['Adventure','adventure'],['Romance','romance'],['Horror & gothic','horror'],['Philosophy','philosophy'],['Poetry','poetry']];
 const STATUS={want:'Want to read',reading:'Reading',done:'Finished'};
 const BM='<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 
@@ -177,29 +179,48 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem('bw:'+k))??d}catch
 let saved=ls.get('saved',null);
 if(!saved){try{saved=(JSON.parse(localStorage.getItem('bookwaffle:saved'))||[]).map(b=>({...b,status:'want'}))}catch{saved=[]}}
 const S={q:'',topic:'',sort:'popular',lang:'',all:false,saved:false,tab:'all',next:null,loading:false};
-const cache=new Map(),pool=new Map();saved.forEach(b=>pool.set(b.id,b));
+const cache=new Map(),pool=new Map();
+/* ---- Instant-start catalog: top classics bundled in the page, so the home screen never waits on the network ---- */
+const G='https://www.gutenberg.org/';
+const SEEDS=[
+[1342,'Pride and Prejudice','Austen, Jane','romance'],[84,'Frankenstein','Shelley, Mary Wollstonecraft','horror'],[11,"Alice's Adventures in Wonderland",'Carroll, Lewis','children'],[1661,'The Adventures of Sherlock Holmes','Doyle, Arthur Conan','mystery'],[2701,'Moby Dick','Melville, Herman','adventure'],[98,'A Tale of Two Cities','Dickens, Charles','history'],[345,'Dracula','Stoker, Bram','horror'],[174,'The Picture of Dorian Gray','Wilde, Oscar','fiction'],[1232,'The Prince','Machiavelli, Niccolò','philosophy'],[2600,'War and Peace','Tolstoy, Leo','history'],[1400,'Great Expectations','Dickens, Charles','fiction'],[76,'Adventures of Huckleberry Finn','Twain, Mark','adventure'],[74,'The Adventures of Tom Sawyer','Twain, Mark','adventure'],[1260,'Jane Eyre','Brontë, Charlotte','romance'],[768,'Wuthering Heights','Brontë, Emily','romance'],[158,'Emma','Austen, Jane','romance'],[161,'Sense and Sensibility','Austen, Jane','romance'],[5200,'Metamorphosis','Kafka, Franz','fiction'],[2554,'Crime and Punishment','Dostoyevsky, Fyodor','fiction'],[205,'Walden','Thoreau, Henry David','philosophy'],[1184,'The Count of Monte Cristo','Dumas, Alexandre','adventure'],[120,'Treasure Island','Stevenson, Robert Louis','adventure'],[35,'The Time Machine','Wells, H. G.','science fiction'],[36,'The War of the Worlds','Wells, H. G.','science fiction'],[43,'Dr. Jekyll and Mr. Hyde','Stevenson, Robert Louis','horror'],[244,'A Study in Scarlet','Doyle, Arthur Conan','mystery'],[46,'A Christmas Carol','Dickens, Charles','fiction'],[1727,'The Odyssey','Homer','poetry'],[996,'Don Quixote','Cervantes Saavedra, Miguel de','adventure'],[219,'Heart of Darkness','Conrad, Joseph','adventure'],[64317,'The Great Gatsby','Fitzgerald, F. Scott','fiction'],[1080,'A Modest Proposal','Swift, Jonathan','philosophy'],[2542,"A Doll's House",'Ibsen, Henrik','fiction'],[1952,'The Yellow Wallpaper','Gilman, Charlotte Perkins','horror'],[215,'The Call of the Wild','London, Jack','adventure'],[514,'Little Women','Alcott, Louisa May','romance'],[55,'The Wonderful Wizard of Oz','Baum, L. Frank','children'],[16,'Peter Pan','Barrie, J. M.','children'],[45,'Anne of Green Gables','Montgomery, L. M.','children'],[1497,'The Republic','Plato','philosophy'],[2680,'Meditations','Marcus Aurelius','philosophy'],[1524,'Hamlet','Shakespeare, William','drama'],[1513,'Romeo and Juliet','Shakespeare, William','drama'],[1041,"Shakespeare's Sonnets",'Shakespeare, William','poetry'],[2591,"Grimms' Fairy Tales",'Grimm, Jacob','children']
+].map(([id,title,a,_t])=>({id,title,_t,authors:[{name:a}],subjects:[],bookshelves:[],languages:['en'],download_count:0,formats:{'image/jpeg':`${G}cache/epub/${id}/pg${id}.cover.medium.jpg`,'application/epub+zip':`${G}ebooks/${id}.epub3.images`,'text/html':`${G}ebooks/${id}.html.images`}}));
+SEEDS.forEach(b=>pool.set(b.id,b));
 
 /* ---- Helpers ---- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const who=a=>a?a.name.split(', ').reverse().join(' '):'Unknown author';
+const who=a=>{if(!a)return'Unknown author';const[l,f]=a.name.replace(/\s*\(.*?\)/g,'').split(', ');return f?f+' '+l:l};
 const fmt=n=>n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace('.0','')+'k':n;
 const epub=b=>b.formats?.['application/epub+zip'],cover=b=>b.formats?.['image/jpeg'];
 const html=b=>b.formats?.['text/html']||Object.entries(b.formats||{}).find(([k])=>k.startsWith('text/html'))?.[1];
-const slim=b=>({id:b.id,title:b.title,authors:b.authors,subjects:(b.subjects||[]).slice(0,8),bookshelves:b.bookshelves,languages:b.languages,download_count:b.download_count,formats:{'application/epub+zip':epub(b),'text/html':html(b),'image/jpeg':cover(b)}});
+const slim=b=>({id:b.id,_t:b._t,title:b.title,authors:b.authors,subjects:(b.subjects||[]).slice(0,8),bookshelves:b.bookshelves,languages:b.languages,download_count:b.download_count,formats:{'application/epub+zip':epub(b),'text/html':html(b),'image/jpeg':cover(b)}});
+const web=u=>/^https?:/i.test(u)?u:undefined,list=v=>[].concat(v||[]).map(String);
+const clean=b=>b&&+b.id>0&&{...b,id:+b.id,title:String(b.title||'Untitled'),authors:[].concat(b.authors||[]).filter(a=>a?.name).map(a=>({name:String(a.name),birth_year:+a.birth_year||null,death_year:+a.death_year||null})),subjects:list(b.subjects),bookshelves:list(b.bookshelves),languages:list(b.languages),download_count:+b.download_count||0,formats:{'application/epub+zip':web(epub(b)),'text/html':web(html(b)),'image/jpeg':web(cover(b))},status:['want','reading','done'].includes(b.status)?b.status:'want'};
+saved=[].concat(saved).map(clean).filter(Boolean);saved.forEach(b=>pool.has(b.id)||pool.set(b.id,b));
 const has=id=>saved.find(b=>b.id===id);
 const skel=n=>'<div class="skel"></div>'.repeat(n);
 const cov=b=>`<div class="cv"><div class="fb f${b.id%4}">${esc(b.title)}</div>${cover(b)?`<img src="${esc(cover(b))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</div>`;
-const card=b=>{const h=has(b.id);return`<div class="card" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.title)}"><button class="bm${h?' on':''}" data-bm="${b.id}" aria-label="Bookmark">${BM}</button>${cov(b)}<div class="ci"><h3>${esc(b.title)}</h3><p>${esc(who(b.authors?.[0]))}</p><div class="meta"><span>↓ ${fmt(b.download_count||0)}</span>${epub(b)?'<i>EPUB</i>':''}${h?`<i class="on">${STATUS[h.status]}</i>`:''}</div></div></div>`};
+const card=b=>{const h=has(b.id);return`<div class="card" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.title)}"><button class="bm${h?' on':''}" data-bm="${b.id}" aria-label="Bookmark">${BM}</button>${cov(b)}<div class="ci"><h3>${esc(b.title)}</h3><p>${esc(who(b.authors?.[0]))}</p><div class="meta">${b.download_count?`<span>↓ ${fmt(b.download_count)}</span>`:''}${epub(b)?'<i>EPUB</i>':''}${h?`<i class="on">${STATUS[h.status]}</i>`:''}</div></div></div>`};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)};
 
 /* ---- API: cached, abortable, next page prefetched for instant "load more" ---- */
 function qs(o={}){const p=new URLSearchParams();for(const[k,v]of Object.entries({languages:S.lang,...o}))if(v)p.set(k,v);const s=p.toString();return API+(s&&'?'+s)}
+/* ---- Network: 24h persistent cache, timeout + retry, and a 2-at-a-time queue for background loads ---- */
+const PK='bw:c2:';
+const pget=u=>{try{const r=JSON.parse(localStorage.getItem(PK+u));if(r&&Date.now()-r.t<864e5)return r.d}catch{}};
+const pset=(u,d)=>{try{localStorage.setItem(PK+u,JSON.stringify({t:Date.now(),d:{...d,results:d.results.map(slim)}}))}catch{try{Object.keys(localStorage).filter(k=>k.startsWith(PK)).slice(0,25).forEach(k=>localStorage.removeItem(k))}catch{}}};
+const sig=x=>AbortSignal.any&&AbortSignal.timeout?AbortSignal.any([...(x?[x]:[]),AbortSignal.timeout(15000)]):x;
+let slots=2;const waitQ=[];
+const pace=fn=>new Promise((res,rej)=>{const run=()=>{slots--;fn().then(res,rej).finally(()=>{slots++;waitQ.length&&waitQ.shift()()})};slots>0?run():waitQ.push(run)});
 async function api(url,signal){
   if(cache.has(url))return cache.get(url);
-  const r=await fetch(url,{signal});if(!r.ok)throw Error(r.status);
-  const d=await r.json();d.results.forEach(b=>pool.set(b.id,b));
-  if(d.next)d.next=d.next.replace('http:','https:');
-  cache.set(url,d);return d;
+  let d=pget(url);
+  if(!d){
+    for(let i=0;;i++)try{const r=await fetch(url,{signal:sig(signal)});if(!r.ok)throw Error(r.status);d=await r.json();break}catch(e){if(e.name==='AbortError'||i)throw e}
+    if(d.next)d.next=d.next.replace('http:','https:');
+    pset(url,d);
+  }
+  d.results.forEach(b=>pool.set(b.id,b));cache.set(url,d);return d;
 }
 
 /* ---- Shelf (bookmarks + reading status) ---- */
@@ -213,6 +234,7 @@ function setStatus(id,st){
 function sync(){
   ls.set('saved',saved);$('#count').textContent=saved.length;
   $$('[data-bm]').forEach(e=>e.classList.toggle('on',!!has(+e.dataset.bm)));
+  $$('.card').forEach(c=>{const h=has(+c.dataset.id),m=$('.meta',c);if(!m)return;$('i.on',m)?.remove();if(h)m.insertAdjacentHTML('beforeend',`<i class="on">${STATUS[h.status]}</i>`)});
   if(S.saved)showSaved();
 }
 function showSaved(){
@@ -227,40 +249,38 @@ function showSaved(){
 let homeLang=null;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);fillRow(e.target)}}),{rootMargin:'500px'});
 function loadHome(){
-  if(homeLang===S.lang)return;homeLang=S.lang;
-  $('#rows').innerHTML=SHELVES.map(([t],i)=>`<section class="row" data-i="${i}"><div class="sh"><h2>${t}</h2><button class="lnk" data-see="${i}">See all →</button></div><div class="strip">${skel(8)}</div></section>`).join('');
-  $$('.row').forEach(r=>io.observe(r));
+  if(homeLang===S.lang)return;homeLang=S.lang;const seedOk=!S.lang||S.lang==='en';
+  $('#rows').innerHTML=SHELVES.map(([t],i)=>!i&&!seedOk?'':`<section class="row" data-i="${i}"><div class="sh"><h2>${t}</h2><button class="lnk" data-see="${i}">See all →</button></div><div class="strip">${i||!seedOk?skel(8):SEEDS.map(card).join('')}</div></section>`).join('');
+  $$('.row').forEach(r=>(+r.dataset.i||!seedOk)&&io.observe(r));
 }
 async function fillRow(r){
   const el=$('.strip',r),i=+r.dataset.i;
-  try{const d=await api(qs({topic:SHELVES[i][1]}));el.innerHTML=d.results.map(card).join('');if(!i)botd(d.results)}
+  el.innerHTML=skel(8);
+  try{const d=await pace(()=>api(qs({topic:SHELVES[i][1]})));el.innerHTML=d.results.map(card).join('')||'<div class="state"><p>No books here in this language.</p></div>'}
   catch{el.innerHTML='<div class="state"><p>Couldn’t load this shelf.</p><button class="btn sm" data-retry>Retry</button></div>'}
 }
 function botd(list){
   const l=list.filter(cover),b=l[Math.floor(Date.now()/864e5)%l.length];if(!b)return;
   $('#botd').innerHTML=`<div class="botd" data-id="${b.id}" tabindex="0" role="button"><div class="bcw">${cov(b)}</div><div><span class="eyebrow">Book of the day</span><h3>${esc(b.title)}</h3><p>${esc(who(b.authors[0]))}</p><span class="btn lime sm">Open book →</span></div></div>`;
 }
-async function surprise(){
-  toast('Finding a book…');
-  try{const d=await api(qs({page:1+Math.floor(Math.random()*(S.lang?8:60))}));openModal(d.results[Math.random()*d.results.length|0].id)}catch{toast('Couldn’t load, try again')}
-}
+function surprise(){const l=[...pool.values()].filter(cover);openModal(l[Math.random()*l.length|0].id)}
 
 /* ---- Browse / search ---- */
 let ctl;
 async function search(more){
-  ctl?.abort();ctl=new AbortController();
+  ctl?.abort();const c=ctl=new AbortController();if(!more)S.next=null;
   const g=$('#grid'),st=$('#status'),url=more?S.next:qs({search:S.q,topic:S.topic,sort:S.sort==='popular'?'':S.sort});
-  S.loading=true;st.innerHTML='';$('#more').hidden=true;
+  S.loading=true;st.innerHTML='';$('#more').hidden=true;const slow=setTimeout(()=>{if(S.loading)st.innerHTML='<p class="note">Still loading… the free book server is a bit slow right now.</p>'},3500);
   if(!more){g.innerHTML='';$('#bc').textContent='';$('#bt').textContent=S.q?`Results for “${S.q}”`:S.topic?(GENRES.find(x=>x[1]===S.topic)?.[0]||S.topic):'All books'}
   g.insertAdjacentHTML('beforeend',skel(more?5:10));
   try{
-    const d=await api(url,ctl.signal);
+    const d=await api(url,c.signal);clearTimeout(slow);if(c.signal.aborted)return;st.innerHTML='';
     $$('.skel',g).forEach(e=>e.remove());S.loading=false;S.next=d.next;
     g.insertAdjacentHTML('beforeend',d.results.map(card).join(''));
-    if(!more){$('#bc').textContent=d.count.toLocaleString()+' books';if(!d.results.length)st.innerHTML='<div class="state"><h3>No books found</h3><p>Try another title, author or genre.</p></div>'}
-    $('#more').hidden=!d.next;if(d.next)api(d.next).catch(()=>{});
+    if(!more){$('#bc').textContent=d.count.toLocaleString()+(d.count===1?' book':' books');if(!d.results.length)st.innerHTML='<div class="state"><h3>No books found</h3><p>Try another title, author or genre.</p></div>'}
+    $('#more').hidden=!d.next;
   }catch(e){
-    if(e.name==='AbortError')return;
+    clearTimeout(slow);if(c.signal.aborted)return;
     $$('.skel',g).forEach(x=>x.remove());S.loading=false;
     st.innerHTML='<div class="state"><h3>Couldn’t load books</h3><p>Check your connection and try again.</p><button class="btn lime" id="retry">Retry</button></div>';
     $('#retry').onclick=()=>search(more);
@@ -272,33 +292,34 @@ function go(){
   $('#hero').hidden=$('#rows').hidden=!home;$('#browse').hidden=home;$('#sv').hidden=!S.saved;
   $('#savedBtn').classList.toggle('on',S.saved);
   $$('.pill[data-t]').forEach(p=>p.classList.toggle('on',!S.saved&&!S.q&&p.dataset.t===S.topic));
+  if(home||S.saved){ctl?.abort();S.loading=false;S.next=null}
   home?loadHome():S.saved?showSaved():search();
 }
-const nav=o=>{Object.assign(S,{q:'',topic:'',all:false,saved:false},o);if(document.activeElement!==$('#q'))$('#q').value=S.q;go()};
+const nav=o=>{clearTimeout(dt);Object.assign(S,{q:'',topic:'',all:false,saved:false},o);if(document.activeElement!==$('#q'))$('#q').value=S.q;go()};
 
 /* ---- Book modal (deep-linkable via #book/ID) ---- */
-let mid=0;
+let mid=0,opener;const behind=v=>$$('header,.tb,#hero,main,footer').forEach(e=>e.inert=v);const setHash=h=>{try{history.replaceState(null,'',h)}catch{}};
 async function openModal(id){
   let b=pool.get(id);
-  if(!b){try{b=await(await fetch(API+id)).json();if(!b.id)throw 0;pool.set(id,b)}catch{return toast('Book not found')}}
+  if(!b){try{b=await(await fetch(API+id+'/')).json();if(!b.id)throw 0;pool.set(id,b)}catch{return toast('Book not found')}}
   mid=id;const ep=epub(b),ht=html(b),h=has(id);
-  const tags=[...new Set([...(b.bookshelves||[]).map(s=>s.replace(/^Browsing: /,'')),...(b.subjects||[]).flatMap(s=>s.split(' -- '))])].slice(0,9);
+  const tags=[...new Set([...(b._t?[b._t]:[]),...(b.bookshelves||[]).map(s=>s.replace(/^Browsing: /,'')),...(b.subjects||[]).flatMap(s=>s.split(' -- '))])].slice(0,9);
   $('#md').innerHTML=`<button class="x" id="cl" aria-label="Close">×</button>${cov(b)}<div><h2 id="mt">${esc(b.title)}</h2>
-  <p style="margin:8px 0">${b.authors.length?b.authors.map(a=>`<button class="au" data-au="${esc(a.name)}">${esc(who(a))}</button> <small style="color:var(--mu)">${a.birth_year??'?'}–${a.death_year??''}</small>`).join(', '):'Unknown author'}</p>
-  <div class="meta" style="font-size:.85rem">${(b.download_count||0).toLocaleString()} downloads · ${esc((b.languages||[]).join(', ').toUpperCase())}</div>
+  <p style="margin:8px 0">${b.authors.length?b.authors.map(a=>`<button class="au" data-au="${esc(a.name)}">${esc(who(a))}</button> ${a.birth_year||a.death_year?`<small style="color:var(--mu)">${[a.birth_year??'?',a.death_year??''].map(y=>y<0?-y+' BC':y).join('–')}</small>`:''}`).join(', '):'Unknown author'}</p>
+  <div class="meta" style="font-size:.85rem">${b.download_count?b.download_count.toLocaleString()+' downloads · ':''}${esc((b.languages||[]).join(', ').toUpperCase())}</div>
   <div class="tags">${tags.map(t=>`<button class="tag" data-topic="${esc(t)}">${esc(t)}</button>`).join('')}</div>
   <div class="act"><a class="btn amber" ${ep?`href="${esc(ep)}" download`:'aria-disabled="true"'}>${ep?'Download EPUB':'EPUB Unavailable'}</a>
   <div class="r2">${ht?`<a class="btn" href="${esc(ht)}" target="_blank" rel="noopener">Read Online</a>`:'<span class="btn" aria-disabled="true">Read Online</span>'}<!-- Affiliate placeholder: swap in your tracked link --><a class="btn" href="https://www.amazon.com/s?k=${encodeURIComponent(b.title+' '+(b.authors[0]?.name||''))}" target="_blank" rel="noopener sponsored">Buy Paperback</a></div>
   <div class="r2"><select id="ms" aria-label="Shelf status"><option value="">Not on my shelf</option>${Object.entries(STATUS).map(([k,l])=>`<option value="${k}"${h?.status===k?' selected':''}>${l}</option>`).join('')}</select><button class="btn" id="shr">Share</button></div></div></div>
   <div class="rel"><h4>More like this</h4><div class="strip" id="rel">${skel(6)}</div></div>`;
-  $('#ov').classList.add('open');document.body.style.overflow='hidden';history.replaceState(null,'','#book/'+id);
+  if(!$('#ov').classList.contains('open'))opener=document.activeElement;behind(true);$('#ov').classList.add('open');document.body.style.overflow='hidden';setHash('#book/'+id);
   $('#cl').focus();$('#cl').onclick=closeModal;
   $('#ms').onchange=e=>{setStatus(id,e.target.value);toast(e.target.value?'Shelf updated':'Removed from shelf')};
-  $('#shr').onclick=async()=>{const u=location.href.split('#')[0]+'#book/'+id;try{if(navigator.share)await navigator.share({title:b.title,url:u});else{await navigator.clipboard.writeText(u);toast('Link copied')}}catch{}};
-  try{if(!tags[0])throw 0;const d=await api(qs({topic:tags[0]}));if(mid===id)$('#rel').innerHTML=d.results.filter(x=>x.id!==id).slice(0,10).map(card).join('')}
+  $('#shr').onclick=async()=>{const u=location.href.split('#')[0]+'#book/'+id;try{if(navigator.share)await navigator.share({title:b.title,url:u});else{await navigator.clipboard.writeText(u);toast('Link copied')}}catch(e){if(e.name!=='AbortError')toast('Couldn’t copy the link')}};
+  try{if(!tags[0])throw 0;const d=await pace(()=>api(qs({topic:tags[0]})));if(mid!==id)return;const m=d.results.filter(x=>x.id!==id).slice(0,10);if(!m.length)throw 0;$('#rel').innerHTML=m.map(card).join('')}
   catch{if(mid===id)$('#rel')?.parentNode.remove()}
 }
-function closeModal(){$('#ov').classList.remove('open');document.body.style.overflow='';mid=0;history.replaceState(null,'',location.pathname+location.search)}
+function closeModal(){if(!$('#ov').classList.contains('open'))return;behind(false);opener?.focus?.({preventScroll:true});$('#ov').classList.remove('open');document.body.style.overflow='';mid=0;setHash(location.pathname+location.search)}
 $('#ov').onclick=e=>{if(e.target.id==='ov')closeModal()};
 
 /* ---- Wiring ---- */
@@ -309,8 +330,8 @@ $('#pills').onclick=e=>{const b=e.target.closest('.pill');if(b){nav({topic:b.dat
 $('#sort').onchange=e=>{S.sort=e.target.value;S.saved=false;go()};
 $('#lang').onchange=e=>{S.lang=e.target.value;S.saved=false;go()};
 let dt;
-$('#q').oninput=e=>{clearTimeout(dt);dt=setTimeout(()=>nav({q:e.target.value.trim()}),450)};  /* live search */
-$('#sf').onsubmit=e=>{e.preventDefault();clearTimeout(dt);nav({q:$('#q').value.trim()})};
+$('#q').oninput=e=>{clearTimeout(dt);dt=setTimeout(()=>{const v=e.target.value.trim();if(v.length!==1)nav({q:v})},650)};  /* live search */
+$('#sf').onsubmit=e=>{e.preventDefault();const v=$('#q').value.trim();$('#q').blur();nav({q:v})};
 $('#brand').onclick=()=>{S.sort='popular';$('#sort').value='popular';nav();scrollTo({top:0})};
 $('#savedBtn').onclick=()=>{S.saved=!S.saved;go();scrollTo({top:0})};
 $('#toShelf').onclick=()=>{S.saved=true;go()};
@@ -324,30 +345,30 @@ document.addEventListener('click',e=>{
   if(c('[data-retry]'))return fillRow(c('.row'));
   if(x=c('[data-see]')){const k=SHELVES[+x.dataset.see][1];nav({topic:k,all:!k});return scrollTo({top:0})}
   if(x=c('[data-tab]')){S.tab=x.dataset.tab;return showSaved()}
-  if(x=c('[data-au]')){closeModal();return nav({q:x.dataset.au})}
-  if(x=c('[data-topic]')){closeModal();return nav({topic:x.dataset.topic})}
+  if(x=c('[data-au]')){closeModal();nav({q:x.dataset.au});return scrollTo({top:0})}
+  if(x=c('[data-topic]')){closeModal();nav({topic:x.dataset.topic});return scrollTo({top:0})}
   if(c('[data-home]'))return nav();
   if(c('#exp')){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(saved,null,1)],{type:'application/json'}));a.download='bookwaffle-shelf.json';return a.click()}
   if(c('#imp'))return $('#file').click();
   if(x=c('[data-id]'))openModal(+x.dataset.id);
 });
-$('#file').onchange=async e=>{try{JSON.parse(await e.target.files[0].text()).forEach(b=>b.id&&!has(b.id)&&saved.push({...b,status:b.status||'want'}));sync();toast('Shelf imported')}catch{toast('Invalid file')}e.target.value=''};
+$('#file').onchange=async e=>{try{JSON.parse(await e.target.files[0].text()).map(clean).forEach(b=>{if(b&&!has(b.id)){saved.push(b);pool.set(b.id,b)}});sync();toast('Shelf imported')}catch{toast('Invalid file')}e.target.value=''};
 addEventListener('keydown',e=>{
   if(e.key==='Escape')closeModal();
-  else if(e.key==='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}
+  else if(e.key==='/'&&!mid&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}
   else if((e.key==='Enter'||e.key===' ')&&(e.target.matches?.('[data-id]')||e.target.id==='brand')){e.preventDefault();e.target.click()}
 });
 
-/* Theme toggle (dark by default) */
+/* Theme toggle (light by default) */
 const root=document.documentElement,setTheme=t=>{root.dataset.theme=t;$('#theme').textContent=t==='dark'?'☀':'☾';$('meta[name=theme-color]').content=t==='dark'?'#1d1512':'#fbfaf6'};
 setTheme(ls.get('theme','light'));
 $('#theme').onclick=()=>{const t=root.dataset.theme==='dark'?'light':'dark';setTheme(t);ls.set('theme',t)};
 
 /* Init */
-$('#fav').href=$('.logo').src;
+botd(SEEDS);$('#fav').href=$('.logo').src;
 $('#count').textContent=saved.length;
 go();
-const hash=()=>{const m=location.hash.match(/^#book\/(\d+)/);if(m)openModal(+m[1])};
+const hash=()=>{const m=location.hash.match(/^#book\/(\d+)/);if(m)openModal(+m[1]);else closeModal()};
 addEventListener('hashchange',hash);hash();
 </script>
 </body>
